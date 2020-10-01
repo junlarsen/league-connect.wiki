@@ -5,15 +5,15 @@ This page contains all the public methods LeagueConnect exposes and describes ho
 ## Authentication
 
 ```ts
-async function auth(): Promise<Credentials>
+async function authenticate(): Promise<Credentials>
 ```
 
 This function reads the League Client credentials from the generated lockfile.
 
 ```ts
-import { auth } from 'league-connect'
+import { authenticate } from 'league-connect'
 
-const credentials = await auth()
+const credentials = await authenticate()
 // {
 //   name: "LeagueClient",
 //   pid: 22976,
@@ -26,15 +26,15 @@ const credentials = await auth()
 ## Request
 
 ```ts
-async function request(options: Request, credentials?: Credentials | undefined): Promise<Response>
+async function request(options: Request, credentials: Credentials | undefined = undefined): Promise<Response>
 ```
 
 This function sends a request to the League Client API. If no credentials are passed, the function will call `auth` on its own to retrieve the credentials.
 
 ```ts
-import { auth, request } from 'league-connect'
+import { authenticate, request } from 'league-connect'
 
-const credentials = await auth()
+const credentials = await authenticate()
 const response = await request({
   url: '/lol-summoner/v1/current-summoner',
   method: 'GET'
@@ -52,9 +52,9 @@ Access the API websocket. If no credentials are passed, the function will call `
 This function returns a `LeagueWebSocket`, which is an extended websocket which supports listening to certain endpoints. (Documentation below)
 
 ```ts
-import { auth, connect } from 'league-connect'
+import { authenticate, connect } from 'league-connect'
 
-const credentials = await auth()
+const credentials = await authenticate()
 const websocket = await connect(credentials)
 ```
 
@@ -66,11 +66,15 @@ websocket.on('message', data => {
 })
 ```
 
+**NB!**
+Listening to usual events is currently not supported for Deno through this API, use `websocket.socket.onmessage = ...`
+
 ## Attaching a subscription
 
 ```ts
-type Effect <T = any, E extends EventResponse = any> = (data: T | null, event: E) => void
-function LeagueWebSocket.subscribe<T extends any = any>(path: string, effect: Effect<T>)
+class LeagueWebSocket {
+  subscribe<T extends any = any>(path: string, effect: (data, event) => void)
+}
 ```
 
 LeagueConnect allows you to subscribe to certain API endpoints. It receives a callback which contains the JSON payload and the event.
@@ -84,7 +88,9 @@ websocket.subscribe('/lol-chat/v1/conversations/active', (data, event) => {
 ## Unsubscribe
 
 ```ts
-function LeagueWebSocket.unsubscribe(path: string)
+class LeagueWebSocket {
+  unsubscribe(path: string)
+}
 ```
 
 You can unsubscribe from an event at any time. Simply call `unsubscribe` with the path you want to stop watching.
