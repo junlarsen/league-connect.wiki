@@ -17,6 +17,10 @@ npm i league-connect
 
 ## Installation (Deno)
 
+Deno is currently unusable due to a bug in Deno's fetch issue, disallowing ip address fetches (see https://github.com/denoland/deno/issues/7660)
+
+Deno support coming whenever a workaround for this has been found.
+
 LeagueConnect is registered as a third-party module. https://deno.land/x/leagueconnect
 
 ## Support
